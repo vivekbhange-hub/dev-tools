@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/tools.js';
+---
+<Base title={`Privacy | ${SITE.name}`} description="How Dev Tools handles what you paste: it is processed in your browser and never uploaded. No accounts, no cookies, no tracking.">
+  <div class="narrow">
+    <header class="page-head"><h1>Privacy</h1><p class="lede">Short version: what you paste never leaves your device.</p></header>
+    <div class="prose">
+      <h2>What you paste</h2>
+      <p>Every tool on this site runs inside your browser tab with JavaScript. JSON, tokens, keys, text and files are processed in memory on your device and never sent to this site or anyone else. There is no server that receives them.</p>
+      <p>The site sends a <code>Content-Security-Policy</code> that only lets the page connect to this site itself, so even a bug could not send your data elsewhere. In recent Chrome and Edge, a <code>Connection-Allowlist</code> header adds a second lock on every outbound connection.</p>
+      <h2>Secrets and keys</h2>
+      <p>JWT secrets and public keys are used only in your browser, through its built-in Web Crypto API, and are forgotten when you leave the page. Even so, treat production secrets with care and prefer test values.</p>
+      <h2>Cookies and tracking</h2>
+      <p>No accounts, no cookies, no advertising and no tracking of what you do. The site is hosted on Cloudflare, which keeps standard server logs (such as IP addresses and the pages requested) to run and protect the service.</p>
+      <h2>Check it yourself</h2>
+      <p>Open your browser's developer tools and watch the Network tab while you use a tool, or load a page and switch off your internet. The full source code is on <a href={SITE.repo} rel="noopener">GitHub</a>.</p>
+      <h2>Contact</h2>
+      <p>Made by <a href={SITE.authorUrl} rel="author">{SITE.author}</a>. Questions or problems: open an issue on <a href={`${SITE.repo}/issues`} rel="noopener">GitHub</a>.</p>
+    </div>
+  </div>
+</Base>

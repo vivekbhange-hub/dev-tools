@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import { TOOLS, GROUPS, SITE } from '../data/tools.js';
+
+const title = 'Free Developer Tools That Run in Your Browser | Dev Tools';
+const description = 'JSON formatter, JWT decoder, regex tester, Base64, cron explainer, diff checker, UUID and hash generators and more. Free, open source, and nothing you paste is uploaded.';
+const faq = [
+  { q: 'Why does "runs in your browser" matter for developer tools?', a: 'People paste API tokens, JWTs, customer data and private code into these tools every day. Many online tools send that to their server. Here everything is computed in your browser tab, and the site\'s security policy blocks the page from connecting anywhere else.' },
+  { q: 'Is it free?', a: 'Yes. No sign-up, no ads and no limits. It is open source under the MIT licence.' },
+  { q: 'Does it work offline?', a: 'Yes. Once a page has loaded, its tool keeps working without an internet connection.' },
+];
+const ld = [
+  { '@type': 'WebSite', '@id': `${SITE.origin}/#site`, name: SITE.name, url: `${SITE.origin}/`, description, publisher: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl } },
+  { '@type': 'ItemList', name: 'Developer tools', itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE.origin}/${t.slug}/` })) },
+  { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base title={title} description={description} jsonLd={ld}>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Free developer tools that run in your browser</h1>
+      <p class="lede">Format JSON, decode JWTs, test regexes, read cron schedules and more. Tokens, keys and data you paste stay on your device.</p>
+    </header>
+    {GROUPS.map((g) => (
+      <section aria-labelledby={`g-${g.id}`}>
+        <h2 class="group-title" id={`g-${g.id}`}>{g.name}</h2>
+        <ul class="grid-tools">
+          {TOOLS.filter((t) => t.group === g.id).map((t) => (
+            <li><a href={`/${t.slug}/`}><span class="glyph" aria-hidden="true">{t.icon}</span><b>{t.name}</b><small>{t.short}</small></a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <section class="section">
+    <div class="narrow">
+      <h2>Questions</h2>
+      <div class="faq">{faq.map((f) => <details name="faq"><summary>{f.q}</summary><div><p>{f.a}</p></div></details>)}</div>
+      <p class="more">Also free and private: {SITE.siblings.map(([n, u], i) => <>{i > 0 && ' and '}<a href={u}>{n}</a></>)}.</p>
+    </div>
+  </section>
+</Base>

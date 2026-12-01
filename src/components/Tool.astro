@@ -1,0 +1,189 @@
+---
+// The working part of each tool page. Behaviour lives in src/scripts/app.js, keyed on data-ui.
+interface Props { tool: { slug: string; ui: string; direction?: string } }
+const { tool } = Astro.props;
+const ui = tool.ui;
+const seg = (name: string, items: [string, string][], value: string) => ({ name, items, value });
+const segs: Record<string, ReturnType<typeof seg>> = {
+  json: seg('mode', [['format', 'Format'], ['minify', 'Minify']], 'format'),
+  convert: seg('dir', [['json-csv', 'JSON → CSV'], ['csv-json', 'CSV → JSON']], tool.direction ?? 'json-csv'),
+  base64: seg('mode', [['encode', 'Encode'], ['decode', 'Decode']], 'encode'),
+  url: seg('mode', [['encode', 'Encode'], ['decode', 'Decode']], 'encode'),
+  uuid: seg('version', [['v4', 'v4 random'], ['v7', 'v7 time-ordered']], 'v4'),
+  cron: seg('tz', [['local', 'Local time'], ['utc', 'UTC']], 'local'),
+};
+const s = segs[ui];
+---
+<section class="tool" data-tool data-ui={ui} data-slug={tool.slug} aria-label="Tool">
+  {s && (
+    <div class="row">
+      <div class="seg" role="group" aria-label={s.name} data-seg={s.name}>
+        {s.items.map(([v, l]) => <button type="button" data-value={v} aria-pressed={String(v === s.value)}>{l}</button>)}
+      </div>
+    </div>
+  )}
+
+  {ui === 'json' && (<>
+    <div class="row">
+      <div class="field"><label for="indent">Indent</label><select id="indent"><option value="2">2 spaces</option><option value="4">4 spaces</option><option value="tab">Tabs</option></select></div>
+      <label class="check"><input type="checkbox" id="sort" /> Sort keys</label>
+    </div>
+    <div class="cols">
+      <div class="field"><label for="in">JSON</label><textarea id="in" class="mono" spellcheck="false" placeholder='{"paste": "your JSON here"}'></textarea></div>
+      <div class="field"><label for="out">Result</label><textarea id="out" class="mono" readonly spellcheck="false"></textarea></div>
+    </div>
+    <p class="msg" data-msg role="status"></p>
+    <div class="row"><button type="button" class="btn sm" data-copy="#out">Copy result</button><button type="button" class="btn sm" data-download="#out" data-name="formatted.json" data-type="application/json">Download .json</button></div>
+  </>)}
+
+  {ui === 'convert' && (<>
+    <div class="row">
+      <div class="field"><label for="delim">Delimiter</label><select id="delim"><option value="auto">Detect</option><option value=",">Comma ,</option><option value=";">Semicolon ;</option><option value={'\t'}>Tab</option><option value="|">Pipe |</option></select></div>
+      <label class="check" data-only="csv-json"><input type="checkbox" id="header" checked /> First row is a header</label>
+      <label class="check" data-only="csv-json"><input type="checkbox" id="types" checked /> Convert numbers and true/false</label>
+      <label class="check" data-only="json-csv"><input type="checkbox" id="flat" checked /> Flatten nested objects</label>
+      <label class="btn sm" for="file-in">Open file</label><input id="file-in" class="sr-only" type="file" accept=".json,.csv,.tsv,.txt,application/json,text/csv" />
+    </div>
+    <div class="cols">
+      <div class="field"><label for="in" data-in-label>Input</label><textarea id="in" class="mono" spellcheck="false"></textarea></div>
+      <div class="field"><label for="out" data-out-label>Result</label><textarea id="out" class="mono" readonly spellcheck="false"></textarea></div>
+    </div>
+    <p class="msg" data-msg role="status"></p>
+    <div class="row"><button type="button" class="btn sm" data-copy="#out">Copy result</button><button type="button" class="btn sm" data-download="#out" data-name="data" data-type="text/plain">Download</button></div>
+    <div class="table-out" data-preview hidden></div>
+  </>)}
+
+  {ui === 'jwt' && (<>
+    <div class="field"><label for="in">Token</label><textarea id="in" class="mono short" spellcheck="false" placeholder="eyJhbGciOi..."></textarea></div>
+    <p class="msg" data-msg role="status"></p>
+    <div class="cols">
+      <div class="field"><span class="lab">Header</span><pre class="out" id="hdr"></pre></div>
+      <div class="field"><span class="lab">Payload</span><pre class="out" id="pay"></pre></div>
+    </div>
+    <dl class="kv" id="claims"></dl>
+    <div class="field"><label for="key">Secret or public key (optional, to verify the signature)</label><textarea id="key" class="mono short" spellcheck="false" placeholder="HS256: the shared secret. RS/PS/ES: -----BEGIN PUBLIC KEY----- ..."></textarea></div>
+    <div class="row"><label class="check"><input type="checkbox" id="b64secret" /> The secret is Base64-encoded</label><button type="button" class="btn primary sm" id="verify">Verify signature</button></div>
+    <p class="msg" data-verify role="status"></p>
+  </>)}
+
+  {ui === 'base64' && (<>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="urlsafe" /> URL-safe (- and _, no padding)</label>
+      <label class="btn sm" for="file-in">Encode a file</label><input id="file-in" class="sr-only" type="file" />
+      <button type="button" class="btn sm" id="to-file">Decode to file</button>
+    </div>
+    <div class="cols">
+      <div class="field"><label for="in">Input</label><textarea id="in" class="mono" spellcheck="false"></textarea></div>
+      <div class="field"><label for="out">Result</label><textarea id="out" class="mono" readonly spellcheck="false"></textarea></div>
+    </div>
+    <p class="msg" data-msg role="status"></p>
+    <div class="row"><button type="button" class="btn sm" data-copy="#out">Copy result</button></div>
+  </>)}
+
+  {ui === 'url' && (<>
+    <div class="row">
+      <div class="field" data-only="encode"><label for="umode">Encode</label><select id="umode"><option value="component">A value (query parameter)</option><option value="uri">A whole URL</option></select></div>
+      <label class="check" data-only="decode"><input type="checkbox" id="plus" checked /> Treat + as a space</label>
+    </div>
+    <div class="cols">
+      <div class="field"><label for="in">Input</label><textarea id="in" class="mono short" spellcheck="false"></textarea></div>
+      <div class="field"><label for="out">Result</label><textarea id="out" class="mono short" readonly spellcheck="false"></textarea></div>
+    </div>
+    <p class="msg" data-msg role="status"></p>
+    <div class="row"><button type="button" class="btn sm" data-copy="#out">Copy result</button></div>
+    <dl class="kv" id="parts"></dl>
+  </>)}
+
+  {ui === 'hash' && (<>
+    <div class="row"><label class="btn sm" for="file-in">Hash a file</label><input id="file-in" class="sr-only" type="file" /><label class="check"><input type="checkbox" id="upper" /> Uppercase</label></div>
+    <div class="field"><label for="in">Text</label><textarea id="in" class="mono short" spellcheck="false"></textarea></div>
+    <p class="msg" data-msg role="status"></p>
+    <dl class="kv" id="hashes"></dl>
+    <div class="field"><label for="cmp">Compare with a checksum (optional)</label><input id="cmp" type="text" class="mono" spellcheck="false" autocomplete="off" placeholder="Paste the expected hash" /></div>
+    <p class="msg" data-cmp role="status"></p>
+  </>)}
+
+  {ui === 'regex' && (<>
+    <div class="row">
+      <div class="field" style="flex: 1 1 320px"><label for="pat">Pattern</label><input id="pat" type="text" class="mono" spellcheck="false" autocomplete="off" placeholder="(\w+)@(\w+)\.com" /></div>
+      <fieldset class="row" style="border:0;padding:0;margin:0"><legend class="sr-only">Flags</legend>
+        {[['g', 'global'], ['i', 'ignore case'], ['m', 'multiline'], ['s', 'dot all'], ['u', 'unicode'], ['y', 'sticky']].map(([f, l]) => <label class="check" title={l}><input type="checkbox" data-flag={f} checked={f === 'g'} /> {f}</label>)}
+      </fieldset>
+    </div>
+    <p class="msg" data-msg role="status"></p>
+    <div class="cols">
+      <div class="field"><label for="in">Test text</label><textarea id="in" class="mono" spellcheck="false"></textarea></div>
+      <div class="field"><span class="lab">Matches highlighted</span><pre class="out" id="hl" aria-live="off"></pre></div>
+    </div>
+    <div class="field"><label for="rep">Replace with (optional)</label><input id="rep" type="text" class="mono" spellcheck="false" autocomplete="off" placeholder="$1 or $<name>" /></div>
+    <pre class="out" id="replaced" hidden></pre>
+    <ol class="list-out" id="matches"></ol>
+  </>)}
+
+  {ui === 'diff' && (<>
+    <div class="row"><label class="check"><input type="checkbox" id="ws" /> Ignore whitespace</label><label class="check"><input type="checkbox" id="case" /> Ignore case</label></div>
+    <div class="cols">
+      <div class="field"><label for="left">Original</label><textarea id="left" class="mono" spellcheck="false"></textarea></div>
+      <div class="field"><label for="right">Changed</label><textarea id="right" class="mono" spellcheck="false"></textarea></div>
+    </div>
+    <p class="msg" data-msg role="status"></p>
+    <ul class="diff" id="diff" aria-label="Differences"></ul>
+    <div class="row"><button type="button" class="btn sm" id="copy-unified">Copy as unified diff</button></div>
+  </>)}
+
+  {ui === 'case' && (<>
+    <div class="field"><label for="in">Text</label><textarea id="in" class="short" spellcheck="false">user account settings</textarea></div>
+    <dl class="kv" id="cases"></dl>
+  </>)}
+
+  {ui === 'lorem' && (<>
+    <div class="row">
+      <div class="field"><label for="unit">Generate</label><select id="unit"><option value="paragraphs">Paragraphs</option><option value="sentences">Sentences</option><option value="words">Words</option></select></div>
+      <div class="field"><label for="count">How many</label><input id="count" type="number" min="1" max="200" value="3" /></div>
+      <label class="check"><input type="checkbox" id="classic" checked /> Start with "Lorem ipsum"</label>
+      <button type="button" class="btn primary sm" id="gen">Generate</button>
+    </div>
+    <div class="field"><label for="out">Text</label><textarea id="out" readonly></textarea></div>
+    <div class="row"><button type="button" class="btn sm" data-copy="#out">Copy</button></div>
+  </>)}
+
+  {ui === 'cron' && (<>
+    <div class="row">
+      <div class="field" style="flex: 1 1 280px"><label for="in">Cron expression</label><input id="in" type="text" class="mono" spellcheck="false" autocomplete="off" value="30 9 * * 1-5" /></div>
+      <div class="field"><label for="preset">Examples</label><select id="preset"><option value="">Pick an example…</option><option>*/5 * * * *</option><option>0 * * * *</option><option>0 0 * * *</option><option>30 9 * * 1-5</option><option>0 9,17 * * *</option><option>0 0 1 * *</option><option>0 3 * * SUN</option><option>0 0 1 1 *</option><option>@hourly</option></select></div>
+    </div>
+    <p class="out" id="desc" aria-live="polite"></p>
+    <p class="msg" data-msg role="status"></p>
+    <div class="field"><span class="lab">Next runs</span><ol class="list-out" id="runs"></ol></div>
+  </>)}
+
+  {ui === 'time' && (<>
+    <p class="hint">Now: <strong class="mono" id="now"></strong> (Unix seconds)</p>
+    <div class="row">
+      <div class="field" style="flex: 1 1 300px"><label for="in">Timestamp or date</label><input id="in" type="text" class="mono" spellcheck="false" autocomplete="off" /></div>
+      <div class="field"><label for="unit">Read numbers as</label><select id="unit"><option value="auto">Detect</option><option value="s">Seconds</option><option value="ms">Milliseconds</option></select></div>
+    </div>
+    <p class="msg" data-msg role="status"></p>
+    <dl class="kv" id="formats"></dl>
+    <div class="field"><label for="pick">Or pick a date and time (your local time)</label><input id="pick" type="datetime-local" step="1" /></div>
+  </>)}
+
+  {ui === 'uuid' && (<>
+    <div class="row">
+      <div class="field"><label for="count">How many</label><input id="count" type="number" min="1" max="1000" value="5" /></div>
+      <label class="check"><input type="checkbox" id="upper" /> Uppercase</label>
+      <label class="check"><input type="checkbox" id="nohyph" /> No hyphens</label>
+      <button type="button" class="btn primary sm" id="gen">Generate</button>
+    </div>
+    <div class="field"><label for="out">UUIDs</label><textarea id="out" class="mono" readonly spellcheck="false"></textarea></div>
+    <div class="row"><button type="button" class="btn sm" data-copy="#out">Copy all</button></div>
+    <div class="field"><label for="inspect">Check a UUID</label><input id="inspect" type="text" class="mono" spellcheck="false" autocomplete="off" placeholder="Paste a UUID to see its version (and time, for v7)" /></div>
+    <p class="msg" data-msg role="status"></p>
+  </>)}
+
+  <p class="sr-only" data-announce aria-live="polite"></p>
+</section>
+
+<script>
+  import '../scripts/app.js';
+</script>
