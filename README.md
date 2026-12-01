@@ -3,16 +3,16 @@
 **Free developer utilities that run entirely in your browser.**
 Tokens, keys, JSON and code you paste stay on your device.
 
-**Live:** https://dev.vivekbhange.tech
+**Live:** https://devtools.vivekbhange.tech
 
 ## Tools
 
 | Data | Encode and decode | Text | Time and IDs |
 |---|---|---|---|
-| [JSON formatter](https://dev.vivekbhange.tech/json-formatter/) | [JWT decoder](https://dev.vivekbhange.tech/jwt-decoder/) | [Regex tester](https://dev.vivekbhange.tech/regex-tester/) | [Cron expression explainer](https://dev.vivekbhange.tech/cron-expression/) |
-| [JSON to CSV](https://dev.vivekbhange.tech/json-to-csv/) | [Base64 encode and decode](https://dev.vivekbhange.tech/base64-encode-decode/) | [Diff checker](https://dev.vivekbhange.tech/diff-checker/) | [Unix timestamp converter](https://dev.vivekbhange.tech/unix-timestamp-converter/) |
-| [CSV to JSON](https://dev.vivekbhange.tech/csv-to-json/) | [URL encode and decode](https://dev.vivekbhange.tech/url-encode-decode/) | [Case converter](https://dev.vivekbhange.tech/case-converter/) | [UUID generator](https://dev.vivekbhange.tech/uuid-generator/) |
-| | [Hash generator](https://dev.vivekbhange.tech/hash-generator/) | [Lorem ipsum generator](https://dev.vivekbhange.tech/lorem-ipsum-generator/) | |
+| [JSON formatter](https://devtools.vivekbhange.tech/json-formatter/) | [JWT decoder](https://devtools.vivekbhange.tech/jwt-decoder/) | [Regex tester](https://devtools.vivekbhange.tech/regex-tester/) | [Cron expression explainer](https://devtools.vivekbhange.tech/cron-expression/) |
+| [JSON to CSV](https://devtools.vivekbhange.tech/json-to-csv/) | [Base64 encode and decode](https://devtools.vivekbhange.tech/base64-encode-decode/) | [Diff checker](https://devtools.vivekbhange.tech/diff-checker/) | [Unix timestamp converter](https://devtools.vivekbhange.tech/unix-timestamp-converter/) |
+| [CSV to JSON](https://devtools.vivekbhange.tech/csv-to-json/) | [URL encode and decode](https://devtools.vivekbhange.tech/url-encode-decode/) | [Case converter](https://devtools.vivekbhange.tech/case-converter/) | [UUID generator](https://devtools.vivekbhange.tech/uuid-generator/) |
+| | [Hash generator](https://devtools.vivekbhange.tech/hash-generator/) | [Lorem ipsum generator](https://devtools.vivekbhange.tech/lorem-ipsum-generator/) | |
 
 ## Details worth knowing
 

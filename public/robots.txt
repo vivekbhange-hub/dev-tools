@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dev.vivekbhange.tech/sitemap.xml
+Sitemap: https://devtools.vivekbhange.tech/sitemap.xml
