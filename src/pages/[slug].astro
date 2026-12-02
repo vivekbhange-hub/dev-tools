@@ -29,7 +29,7 @@ const how = tool.h1.charAt(0).toLowerCase() + tool.h1.slice(1);
     <header class="page-head">
       <ol class="crumbs"><li><a href="/">All dev tools</a></li><li aria-current="page">{tool.name}</li></ol>
       <h1>{tool.h1}</h1>
-      <p class="lede">{tool.lede}</p>
+      <p class="lede">{tool.short} Nothing you paste leaves your browser.</p>
     </header>
     <Tool tool={tool} />
   </div>
@@ -37,6 +37,7 @@ const how = tool.h1.charAt(0).toLowerCase() + tool.h1.slice(1);
   <section class="section">
     <div class="wrap">
       <h2>How to use the {how}</h2>
+      <p class="intro">{tool.lede}</p>
       <ol class="steps">{tool.steps.map((s) => <li>{s}</li>)}</ol>
     </div>
   </section>
